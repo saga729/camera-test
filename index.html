@@ -1,0 +1,177 @@
+!DOCTYPE html
+html lang=kk
+head
+    meta charset=UTF-8
+    meta name=viewport content=width=device-width, initial-scale=1.0
+
+    titleCameratitle
+
+    style
+         {
+            box-sizing border-box;
+        }
+
+        body {
+            margin 0;
+            min-height 100vh;
+            background #0b0b0b;
+            color white;
+            font-family Arial, sans-serif;
+            display flex;
+            justify-content center;
+            align-items center;
+        }
+
+        .container {
+            width 95%;
+            max-width 700px;
+            text-align center;
+        }
+
+        h1 {
+            margin-bottom 20px;
+        }
+
+        .camera-box {
+            width 100%;
+            background #000;
+            border-radius 20px;
+            overflow hidden;
+            border 2px solid #333;
+        }
+
+        video {
+            display block;
+            width 100%;
+            height auto;
+        }
+
+        #status {
+            margin 20px 0;
+            font-size 17px;
+        }
+
+        button {
+            padding 14px 25px;
+            border none;
+            border-radius 12px;
+            background white;
+            color black;
+            font-size 17px;
+            cursor pointer;
+        }
+
+        buttonhover {
+            transform scale(1.03);
+        }
+    style
+head
+
+body
+
+div class=container
+
+    h1📷 Камераh1
+
+    div class=camera-box
+        video id=video autoplay playsinlinevideo
+    div
+
+    p id=statusКамера іске қосылуда...p
+
+    button onclick=startCamera()
+        📷 Камераны қайта қосу
+    button
+
+div
+
+script
+
+let stream = null;
+
+async function startCamera() {
+
+    const video = document.getElementById(video);
+    const status = document.getElementById(status);
+
+    try {
+
+        if (!navigator.mediaDevices 
+            !navigator.mediaDevices.getUserMedia) {
+
+            status.textContent =
+                ❌ Бұл браузер камераны қолдамайды.;
+
+            return;
+        }
+
+         Егер бұрын камера қосылған болса, тоқтатамыз
+        if (stream) {
+            stream.getTracks().forEach(track = track.stop());
+        }
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            video {
+                facingMode user,
+                width {
+                    ideal 1280
+                },
+                height {
+                    ideal 720
+                }
+            },
+            audio false
+        });
+
+        video.srcObject = stream;
+
+        status.textContent = 🟢 Камера қосылды;
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (error.name === NotAllowedError) {
+
+            status.textContent =
+                ❌ Камераға рұқсат берілмеді. Браузерден Allow таңда.;
+
+        } else if (error.name === NotFoundError) {
+
+            status.textContent =
+                ❌ Камера табылмады.;
+
+        } else if (error.name === NotReadableError) {
+
+            status.textContent =
+                ❌ Камераны басқа бағдарлама пайдаланып жатыр.;
+
+        } else {
+
+            status.textContent =
+                ❌ Қате  + error.name;
+
+        }
+    }
+}
+
+
+ Сайт ашылған кезде камераны автоматты түрде іске қосу
+window.addEventListener(load, () = {
+    startCamera();
+});
+
+
+ Сайт жабылғанда камераны тоқтату
+window.addEventListener(beforeunload, () = {
+
+    if (stream) {
+        stream.getTracks().forEach(track = track.stop());
+    }
+
+});
+
+script
+
+body
+html
